@@ -1,11 +1,12 @@
 <ul class="space-y-3">
-  @for (task of tasks() | slice:0:3; track task.id) {
+  @for (task of tasks() | slice: 0 : 3; track task.id) {
     <li>
       <app-task-item
         [task]="task"
         [showAssignee]="showAssignee()"
         [users]="users()"
         (taskStatusChange)="onTaskStatusChange(task.id, $event)"
+        (taskEdit)="onTaskEdit($event)"
       />
     </li>
   } @empty {

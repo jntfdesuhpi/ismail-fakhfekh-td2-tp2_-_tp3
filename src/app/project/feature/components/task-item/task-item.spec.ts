@@ -100,6 +100,16 @@ describe('TaskItem', () => {
     expect(emittedStatuses).toEqual(['Terminé', 'En attente', 'En cours']);
   });
 
+  it('should emit the task when the edit button is clicked', () => {
+    const editedTasks: Task[] = [];
+    component.taskEdit.subscribe((editedTask) => editedTasks.push(editedTask));
+
+    const editButton: HTMLButtonElement = fixture.nativeElement.querySelectorAll('button')[1];
+    editButton.click();
+
+    expect(editedTasks).toEqual([task]);
+  });
+
   it('should apply ngClass dynamically based on task status', async () => {
     const article: HTMLElement = fixture.nativeElement.querySelector('article');
 

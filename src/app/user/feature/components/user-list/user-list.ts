@@ -22,8 +22,10 @@ export class UserList implements OnInit {
 
   private readonly userService = inject(UserService);
   private readonly projectService = inject(ProjectServiceTs);
+  private id = this.userService.id;
 
   ngOnInit(): void {
+    console.log("From user list: user id", this.userService.id)
     this.userService.getUsers().subscribe((users) => {
       this.users.set(users);
     });

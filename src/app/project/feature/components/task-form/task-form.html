@@ -1,0 +1,159 @@
+<form class="grid gap-4" [formGroup]="taskForm" (ngSubmit)="onSubmit()">
+  <div class="grid gap-1">
+    <label for="titre">Titre</label>
+    <input
+      id="titre"
+      type="text"
+      formControlName="titre"
+      required
+      class="rounded border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2"
+      [class.border-red-500]="taskForm.controls.titre.invalid && taskForm.controls.titre.touched"
+      [class.focus:ring-red-500]="
+        taskForm.controls.titre.invalid && taskForm.controls.titre.touched
+      "
+      [attr.aria-invalid]="taskForm.controls.titre.invalid && taskForm.controls.titre.touched"
+      aria-describedby="titre-error"
+    />
+    @if (taskForm.controls.titre.touched && taskForm.controls.titre.hasError('required')) {
+      <p id="titre-error" class="text-sm text-red-600">Le titre est obligatoire.</p>
+    } @else if (taskForm.controls.titre.touched && taskForm.controls.titre.hasError('minlength')) {
+      <p id="titre-error" class="text-sm text-red-600">
+        Le titre doit contenir au moins 3 caractères.
+      </p>
+    }
+  </div>
+
+  <div class="grid gap-1">
+    <label for="description">Description</label>
+    <textarea
+      id="description"
+      formControlName="description"
+      maxlength="200"
+      class="rounded border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2"
+      [class.border-red-500]="
+        taskForm.controls.description.invalid && taskForm.controls.description.touched
+      "
+      [class.focus:ring-red-500]="
+        taskForm.controls.description.invalid && taskForm.controls.description.touched
+      "
+      [attr.aria-invalid]="
+        taskForm.controls.description.invalid && taskForm.controls.description.touched
+      "
+      aria-describedby="description-error"
+    ></textarea>
+    @if (
+      taskForm.controls.description.touched && taskForm.controls.description.hasError('maxlength')
+    ) {
+      <p id="description-error" class="text-sm text-red-600">
+        La description ne peut pas dépasser 200 caractères.
+      </p>
+    }
+  </div>
+
+  <div class="grid gap-1">
+    <label for="priorite">Priorité</label>
+    <select
+      id="priorite"
+      formControlName="priorite"
+      required
+      class="rounded border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2"
+      [class.border-red-500]="
+        taskForm.controls.priorite.invalid && taskForm.controls.priorite.touched
+      "
+      [class.focus:ring-red-500]="
+        taskForm.controls.priorite.invalid && taskForm.controls.priorite.touched
+      "
+      [attr.aria-invalid]="taskForm.controls.priorite.invalid && taskForm.controls.priorite.touched"
+      aria-describedby="priorite-error"
+    >
+      <option value="">Choisir une priorité</option>
+      @for (priority of priorities; track priority) {
+        <option [value]="priority">{{ priority }}</option>
+      }
+    </select>
+    @if (taskForm.controls.priorite.touched && taskForm.controls.priorite.hasError('required')) {
+      <p id="priorite-error" class="text-sm text-red-600">La priorité est obligatoire.</p>
+    }
+  </div>
+
+  <div class="grid gap-1">
+    <label for="status">Statut</label>
+    <select
+      id="status"
+      formControlName="status"
+      required
+      class="rounded border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2"
+      [class.border-red-500]="taskForm.controls.status.invalid && taskForm.controls.status.touched"
+      [class.focus:ring-red-500]="
+        taskForm.controls.status.invalid && taskForm.controls.status.touched
+      "
+      [attr.aria-invalid]="taskForm.controls.status.invalid && taskForm.controls.status.touched"
+      aria-describedby="status-error"
+    >
+      <option value="">Choisir un statut</option>
+      @for (status of statuses; track status) {
+        <option [value]="status">{{ status }}</option>
+      }
+    </select>
+    @if (taskForm.controls.status.touched && taskForm.controls.status.hasError('required')) {
+      <p id="status-error" class="text-sm text-red-600">Le statut est obligatoire.</p>
+    }
+  </div>
+
+  <div class="grid gap-1">
+    <label for="dateDecheance">Date d'échéance</label>
+    <input
+      id="dateDecheance"
+      type="date"
+      formControlName="dateDecheance"
+      required
+      class="rounded border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2"
+      [class.border-red-500]="
+        taskForm.controls.dateDecheance.invalid && taskForm.controls.dateDecheance.touched
+      "
+      [class.focus:ring-red-500]="
+        taskForm.controls.dateDecheance.invalid && taskForm.controls.dateDecheance.touched
+      "
+      [attr.aria-invalid]="
+        taskForm.controls.dateDecheance.invalid && taskForm.controls.dateDecheance.touched
+      "
+      aria-describedby="dateDecheance-error"
+    />
+    @if (
+      taskForm.controls.dateDecheance.touched &&
+      taskForm.controls.dateDecheance.hasError('required')
+    ) {
+      <p id="dateDecheance-error" class="text-sm text-red-600">
+        La date d'échéance est obligatoire.
+      </p>
+    }
+  </div>
+
+  <div class="grid gap-1">
+    <label for="assignedUser">Utilisateur assigné</label>
+    <select
+      id="assignedUser"
+      formControlName="assignedUser"
+      class="rounded border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2"
+    >
+      <option [ngValue]="null">Non assigné</option>
+      @for (user of users(); track user.id) {
+        <option [ngValue]="user.id">{{ user.name }}</option>
+      }
+    </select>
+  </div>
+
+  <button
+    type="submit"
+    class="rounded bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700"
+  >
+    {{ task() ? 'Enregistrer les modifications' : 'Créer la tâche' }}
+  </button>
+  <button
+    type="button"
+    class="rounded border border-slate-300 px-4 py-2 font-medium text-slate-700 hover:bg-slate-100"
+    (click)="taskCancelled.emit()"
+  >
+    Annuler
+  </button>
+</form>

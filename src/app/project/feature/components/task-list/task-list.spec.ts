@@ -87,4 +87,14 @@ describe('TaskList', () => {
       projectId: 1,
     });
   });
+
+  it('should forward an edited task to its parent', () => {
+    const editedTasks: unknown[] = [];
+    component.taskEdit.subscribe((task) => editedTasks.push(task));
+    const task = projectsData[0].tasks[0];
+
+    component.onTaskEdit(task);
+
+    expect(editedTasks).toEqual([task]);
+  });
 });

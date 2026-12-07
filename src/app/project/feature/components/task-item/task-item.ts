@@ -33,6 +33,7 @@ export class TaskItem {
   showAssignee = input<boolean>(true);
   users = input<User[]>([]);
   taskStatusChange = output<TaskStatus>();
+  taskEdit = output<Task>();
 
   private readonly userService = inject(UserService, { optional: true });
   private readonly defaultUsers = toSignal(this.userService?.getUsers() ?? of([]), {

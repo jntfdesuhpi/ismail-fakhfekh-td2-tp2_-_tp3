@@ -85,4 +85,27 @@ describe('ProjectCard', () => {
       },
     ]);
   });
+
+  it('should emit task creation and editing data with the project and task ids', () => {
+    const savedTasks: unknown[] = [];
+    component.taskSaved.subscribe((event) => savedTasks.push(event));
+    const task = projectsData[0].tasks[0];
+    const { id, ...taskData } = task;
+
+    component.onTaskSaved(taskData);
+    component.editTask(task);
+    component.onTaskSaved(taskData);
+
+    expect(savedTasks).toEqual([
+      {
+        projectId: projectsData[0].id,
+        task: taskData,
+      },
+      {
+        projectId: projectsData[0].id,
+        taskId: id,
+        task: taskData,
+      },
+    ]);
+  });
 });

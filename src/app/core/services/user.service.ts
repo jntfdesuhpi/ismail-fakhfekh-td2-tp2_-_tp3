@@ -5,10 +5,10 @@ import { usersData } from '../../user/feature/data/users.data';
 
 @Injectable({ providedIn: 'root' })
 export class UserService {
-  public static id = Math.floor(Math.random() * 100);
+  public id = Math.floor(Math.random() * 100);
 
   constructor() {
-    console.log("user id", UserService.id);
+    console.log("From service: user id", this.id);
   }
 
   getUsers(): Observable<User[]> {
