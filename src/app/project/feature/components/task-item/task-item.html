@@ -80,11 +80,12 @@
   >
     Changer status
   </button>
-  <button
-    type="button"
-    class="ml-2 mt-3 rounded border border-slate-300 px-3 py-1 text-sm font-medium text-slate-700 hover:bg-slate-100"
-    (click)="taskEdit.emit(task())"
-  >
-    Modifier
-  </button>
+  @if (projectId(); as projectId) {
+    <a
+      [routerLink]="['/projects', projectId, 'tasks', task().id, 'edit']"
+      class="ml-2 mt-3 inline-block rounded border border-slate-300 px-3 py-1 text-sm font-medium text-slate-700 hover:bg-slate-100"
+    >
+      Modifier
+    </a>
+  }
 </article>

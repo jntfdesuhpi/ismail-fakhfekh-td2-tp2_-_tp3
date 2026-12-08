@@ -11,7 +11,14 @@
         {{ user().name | initialsPipe }}
       </span>
       <div>
-        <h2 class="text-lg font-semibold text-slate-900">{{ user().name | titlecase }}</h2>
+        <h2 class="text-lg font-semibold text-slate-900">
+          <a
+            [routerLink]="['/users', user().id]"
+            class="hover:text-blue-700 hover:underline"
+          >
+            {{ user().name | titlecase }}
+          </a>
+        </h2>
         <p class="text-sm text-slate-500">{{ user().email | lowercase }}</p>
         <span class="mt-1 inline-block rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
           {{ user().role }}

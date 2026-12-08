@@ -1,0 +1,13 @@
+<main class="min-h-screen bg-slate-100 px-4 py-8 sm:px-6">
+  <section class="mx-auto max-w-2xl">
+    <a routerLink="/projects" class="text-sm font-medium text-blue-700 hover:underline">
+      ← Retour aux projets
+    </a>
+    <h1 class="mb-6 mt-4 text-2xl font-bold text-slate-900">Nouveau projet</h1>
+    <app-project-form
+      (projectSaved)="onProjectSaved($event)"
+      (projectCancelled)="cancel()"
+      (unsavedChanges)="onUnsavedChanges($event)"
+    />
+  </section>
+</main>

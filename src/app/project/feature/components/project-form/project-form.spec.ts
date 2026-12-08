@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { signal } from '@angular/core';
 import { NgForm } from '@angular/forms';
+import { ProjectServiceTs } from '../../../../core/services/project.service';
 import { projectsData } from '../../data/projects.data';
 import { ProjectForm } from './project-form';
 
@@ -11,6 +13,12 @@ describe('ProjectForm', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ProjectForm],
+      providers: [
+        {
+          provide: ProjectServiceTs,
+          useValue: { loading: signal(false), error: signal<string | null>(null) },
+        },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProjectForm);
@@ -57,13 +65,15 @@ describe('ProjectForm', () => {
     expect(form.valid).toBe(true);
     component.onSubmit(form);
 
-    expect(savedProjects).toEqual([{
-      name: 'New project',
-      description: 'A valid project description',
-      startDate: '2026-04-15',
-      budget: 10,
-      status: 'En cours',
-    }]);
+    expect(savedProjects).toEqual([
+      {
+        name: 'New project',
+        description: 'A valid project description',
+        startDate: '2026-04-15',
+        budget: 10,
+        status: 'En cours',
+      },
+    ]);
   });
 
   it('should report general and financial group validity independently', async () => {

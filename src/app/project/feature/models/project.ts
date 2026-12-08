@@ -11,3 +11,5 @@ export interface Project {
   status: ProjectStatus;
   tasks: Task[];
 }
+
+export type ProjectFormData = Omit<Project, 'id' | 'tasks'>;

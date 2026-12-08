@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { signal, WritableSignal } from '@angular/core';
+import { provideRouter } from '@angular/router';
 import { UserList } from './user-list';
 import { UserService } from '../../../../core/services/user.service';
 import { ProjectServiceTs } from '../../../../core/services/project.service';
@@ -18,6 +19,7 @@ describe('UserList', () => {
     await TestBed.configureTestingModule({
       imports: [UserList],
       providers: [
+        provideRouter([]),
         {
           provide: UserService,
           useValue: {

@@ -1,0 +1,25 @@
+<main class="min-h-screen bg-slate-100 px-4 py-8 sm:px-6 lg:px-8">
+  <section class="mx-auto max-w-7xl">
+    <h1 class="text-3xl font-bold text-slate-900">Projets favoris</h1>
+    @if (projectService.loading()) {
+      <p role="status" class="mt-6 text-slate-600">Chargement des projets…</p>
+    } @else if (projectService.error(); as error) {
+      <p role="alert" class="mt-6 text-red-700">{{ error }}</p>
+    } @else if (favoriteProjects().length > 0) {
+      <div class="mt-6 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+        @for (project of favoriteProjects(); track project.id) {
+          <app-project-card
+            [project]="project"
+            [users]="users()"
+            (projectDeleted)="onProjectDeleted($event)"
+            (taskStatusChange)="onTaskStatusChange($event)"
+          />
+        }
+      </div>
+    } @else {
+      <p class="mt-6 rounded-xl bg-white p-6 text-slate-600 shadow-sm">
+        Aucun projet dans vos favoris.
+      </p>
+    }
+  </section>
+</main>

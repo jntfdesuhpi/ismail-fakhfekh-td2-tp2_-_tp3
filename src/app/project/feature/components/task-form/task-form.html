@@ -1,6 +1,6 @@
 <form class="grid gap-4" [formGroup]="taskForm" (ngSubmit)="onSubmit()">
   <div class="grid gap-1">
-    <label for="titre">Titre</label>
+    <label for="titre">Titre <span class="text-red-600">*</span></label>
     <input
       id="titre"
       type="text"
@@ -8,6 +8,7 @@
       required
       class="rounded border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2"
       [class.border-red-500]="taskForm.controls.titre.invalid && taskForm.controls.titre.touched"
+      [class.border-emerald-500]="taskForm.controls.titre.valid && taskForm.controls.titre.touched"
       [class.focus:ring-red-500]="
         taskForm.controls.titre.invalid && taskForm.controls.titre.touched
       "
@@ -33,6 +34,9 @@
       [class.border-red-500]="
         taskForm.controls.description.invalid && taskForm.controls.description.touched
       "
+      [class.border-emerald-500]="
+        taskForm.controls.description.valid && taskForm.controls.description.touched
+      "
       [class.focus:ring-red-500]="
         taskForm.controls.description.invalid && taskForm.controls.description.touched
       "
@@ -51,7 +55,7 @@
   </div>
 
   <div class="grid gap-1">
-    <label for="priorite">Priorité</label>
+    <label for="priorite">Priorité <span class="text-red-600">*</span></label>
     <select
       id="priorite"
       formControlName="priorite"
@@ -59,6 +63,9 @@
       class="rounded border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2"
       [class.border-red-500]="
         taskForm.controls.priorite.invalid && taskForm.controls.priorite.touched
+      "
+      [class.border-emerald-500]="
+        taskForm.controls.priorite.valid && taskForm.controls.priorite.touched
       "
       [class.focus:ring-red-500]="
         taskForm.controls.priorite.invalid && taskForm.controls.priorite.touched
@@ -77,13 +84,16 @@
   </div>
 
   <div class="grid gap-1">
-    <label for="status">Statut</label>
+    <label for="status">Statut <span class="text-red-600">*</span></label>
     <select
       id="status"
       formControlName="status"
       required
       class="rounded border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2"
       [class.border-red-500]="taskForm.controls.status.invalid && taskForm.controls.status.touched"
+      [class.border-emerald-500]="
+        taskForm.controls.status.valid && taskForm.controls.status.touched
+      "
       [class.focus:ring-red-500]="
         taskForm.controls.status.invalid && taskForm.controls.status.touched
       "
@@ -101,7 +111,7 @@
   </div>
 
   <div class="grid gap-1">
-    <label for="dateDecheance">Date d'échéance</label>
+    <label for="dateDecheance">Date d'échéance <span class="text-red-600">*</span></label>
     <input
       id="dateDecheance"
       type="date"
@@ -110,6 +120,9 @@
       class="rounded border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2"
       [class.border-red-500]="
         taskForm.controls.dateDecheance.invalid && taskForm.controls.dateDecheance.touched
+      "
+      [class.border-emerald-500]="
+        taskForm.controls.dateDecheance.valid && taskForm.controls.dateDecheance.touched
       "
       [class.focus:ring-red-500]="
         taskForm.controls.dateDecheance.invalid && taskForm.controls.dateDecheance.touched
@@ -135,6 +148,9 @@
       id="assignedUser"
       formControlName="assignedUser"
       class="rounded border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2"
+      [class.border-emerald-500]="
+        taskForm.controls.assignedUser.valid && taskForm.controls.assignedUser.touched
+      "
     >
       <option [ngValue]="null">Non assigné</option>
       @for (user of users(); track user.id) {
@@ -143,17 +159,25 @@
     </select>
   </div>
 
-  <button
-    type="submit"
-    class="rounded bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700"
-  >
-    {{ task() ? 'Enregistrer les modifications' : 'Créer la tâche' }}
-  </button>
-  <button
-    type="button"
-    class="rounded border border-slate-300 px-4 py-2 font-medium text-slate-700 hover:bg-slate-100"
-    (click)="taskCancelled.emit()"
-  >
-    Annuler
-  </button>
+  <p class="text-sm text-slate-600"><span class="text-red-600">*</span> Champ obligatoire</p>
+  @if (saving()) {
+    <p role="status" class="text-sm text-blue-700">Enregistrement de la tâche…</p>
+  }
+  <div class="flex flex-col gap-3 sm:flex-row">
+    <button
+      type="submit"
+      [disabled]="taskForm.invalid || saving()"
+      class="rounded bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-400"
+    >
+      {{ saving() ? 'Enregistrement…' : 'Enregistrer' }}
+    </button>
+    <button
+      type="button"
+      [disabled]="saving()"
+      class="rounded border border-slate-300 px-4 py-2 font-medium text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-60"
+      (click)="taskCancelled.emit()"
+    >
+      Annuler
+    </button>
+  </div>
 </form>

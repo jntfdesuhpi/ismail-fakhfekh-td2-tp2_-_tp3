@@ -17,7 +17,6 @@ export class TaskList {
   users = input<User[]>([]);
 
   taskStatusChange = output<{ taskId: number; newStatus: TaskStatus; projectId?: number }>();
-  taskEdit = output<Task>();
 
   onTaskStatusChange(taskId: number, newStatus: TaskStatus): void {
     this.taskStatusChange.emit({
@@ -27,7 +26,4 @@ export class TaskList {
     });
   }
 
-  onTaskEdit(task: Task): void {
-    this.taskEdit.emit(task);
-  }
 }

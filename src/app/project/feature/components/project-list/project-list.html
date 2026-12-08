@@ -1,13 +1,19 @@
 <main class="min-h-screen bg-slate-100 px-4 py-8 sm:px-6 lg:px-8">
-  <app-project-form [project]="selectedProject()" (projectSaved)="onProjectSaved($event)" />
-
   <div class="mx-auto max-w-6xl">
-    <header class="mb-8">
-      <h1 class="text-3xl font-bold tracking-tight text-slate-900">TaskFlow — Projets</h1>
-      <p class="mt-2 text-slate-600">Gérez vos projets et suivez leurs tâches.</p>
-      <p class="mt-2 text-sm text-slate-500">
-        Services — projets : {{ projectServiceId }} · utilisateurs : {{ userServiceId }}
-      </p>
+    <header class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <h1 class="text-3xl font-bold tracking-tight text-slate-900">TaskFlow — Projets</h1>
+        <p class="mt-2 text-slate-600">Gérez vos projets et suivez leurs tâches.</p>
+        <p class="mt-2 text-sm text-slate-500">
+          Services — projets : {{ projectServiceId }} · utilisateurs : {{ userServiceId }}
+        </p>
+      </div>
+      <a
+        routerLink="/projects/new"
+        class="rounded-lg bg-blue-600 px-4 py-2 text-center font-semibold text-white hover:bg-blue-700"
+      >
+        Nouveau projet
+      </a>
     </header>
 
     @if (projectService.loading() || userService.loading()) {
@@ -23,45 +29,43 @@
         Erreur lors du chargement des utilisateurs : {{ userError }}
       </p>
     }
-
-    <app-view-toggle [selectedView]="view()" (viewChange)="onViewChange($event)" />
-
-    @if (view() === 'task') {
-      <label for="project-search" class="mb-2 mt-8 block text-sm font-medium text-slate-700">
-        Rechercher un projet
-      </label>
-      <input
-        id="project-search"
-        class="mb-8 w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:max-w-md"
-        type="text"
-        placeholder="Rechercher un projet..."
-        [ngModel]="searchTerm()"
-        (ngModelChange)="searchTerm.set($event)"
-      />
+    @if (taskService.loading()) {
+      <p role="status" class="mb-4 text-sm text-slate-600">Enregistrement de la tâche…</p>
+    }
+    @if (taskService.error(); as taskError) {
+      <p role="alert" class="mb-4 rounded bg-red-50 p-3 text-sm text-red-700">
+        Erreur tâche : {{ taskError }}
+      </p>
     }
 
-    @if (view() === 'task') {
-      <section
-        aria-label="Liste des projets"
-        class="mt-6 grid grid-cols-1 items-stretch gap-6 md:grid-cols-2 xl:grid-cols-3"
-      >
-        @for (project of filteredProjects(); track project.id) {
-          <app-project-card
-            [project]="project"
-            [users]="users()"
-            (projectSelected)="onProjectSelected($event)"
-            (projectDeleted)="onProjectDeleted($event)"
-            (taskStatusChange)="onTaskStatusChange($event)"
-            (taskSaved)="onTaskSaved($event)"
-          />
-        } @empty {
-          <div class="md:col-span-2 xl:col-span-3">
-            <app-empty-state />
-          </div>
-        }
-      </section>
-    } @else {
-      <app-user-list class="mt-6 block" [projects]="filteredProjects()" />
-    }
+    <label for="project-search" class="mb-2 mt-8 block text-sm font-medium text-slate-700">
+      Rechercher un projet
+    </label>
+    <input
+      id="project-search"
+      class="mb-8 w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:max-w-md"
+      type="search"
+      placeholder="Rechercher un projet..."
+      [ngModel]="searchTerm()"
+      (ngModelChange)="onSearchTermChange($event)"
+    />
+
+    <section
+      aria-label="Liste des projets"
+      class="mt-6 grid grid-cols-1 items-stretch gap-6 md:grid-cols-2 xl:grid-cols-3"
+    >
+      @for (project of filteredProjects(); track project.id) {
+        <app-project-card
+          [project]="project"
+          [users]="users()"
+          (projectDeleted)="onProjectDeleted($event)"
+          (taskStatusChange)="onTaskStatusChange($event)"
+        />
+      } @empty {
+        <div class="md:col-span-2 xl:col-span-3">
+          <app-empty-state />
+        </div>
+      }
+    </section>
   </div>
 </main>

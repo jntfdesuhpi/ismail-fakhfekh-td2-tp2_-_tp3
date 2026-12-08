@@ -1,2 +1,12 @@
 <app-header />
-<app-project-list />
+@if (navigating()) {
+  <div
+    class="fixed right-4 top-4 z-50 flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-lg"
+    role="status"
+    aria-live="polite"
+  >
+    <span class="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white"></span>
+    Chargement de la page…
+  </div>
+}
+<router-outlet />

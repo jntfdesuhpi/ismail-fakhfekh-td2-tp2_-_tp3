@@ -21,6 +21,7 @@ export class TaskForm {
     initialValue: [],
   });
   readonly task = input<Task>();
+  readonly saving = input(false);
   readonly taskSaved = output<Omit<Task, 'id'>>();
   readonly taskCancelled = output<void>();
 
@@ -73,10 +74,9 @@ export class TaskForm {
 
     console.log('Task form submitted:', taskData);
     this.taskSaved.emit(taskData);
-    this.resetForm();
   }
 
-  private resetForm(): void {
+  resetForm(): void {
     this.taskForm.reset({
       titre: '',
       description: '',

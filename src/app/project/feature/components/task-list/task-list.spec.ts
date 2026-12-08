@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
+import { provideRouter } from '@angular/router';
 import { UserService } from '../../../../core/services/user.service';
 import { usersData } from '../../../../user/feature/data/users.data';
 import { projectsData } from '../../data/projects.data';
@@ -12,7 +13,10 @@ describe('TaskList', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TaskList],
-      providers: [{ provide: UserService, useValue: { users: signal(usersData) } }],
+      providers: [
+        provideRouter([]),
+        { provide: UserService, useValue: { users: signal(usersData) } },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(TaskList);
@@ -92,13 +96,14 @@ describe('TaskList', () => {
     });
   });
 
-  it('should forward an edited task to its parent', () => {
-    const editedTasks: unknown[] = [];
-    component.taskEdit.subscribe((task) => editedTasks.push(task));
-    const task = projectsData[0].tasks[0];
+  it('should show task-edit links when a project id is provided', async () => {
+    fixture.componentRef.setInput('projectId', 1);
+    await fixture.whenStable();
+    fixture.detectChanges();
 
-    component.onTaskEdit(task);
-
-    expect(editedTasks).toEqual([task]);
+    const editLink: HTMLAnchorElement | null = fixture.nativeElement.querySelector(
+      'a[href="/projects/1/tasks/1/edit"]',
+    );
+    expect(editLink?.textContent?.trim()).toBe('Modifier');
   });
 });

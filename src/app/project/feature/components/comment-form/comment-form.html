@@ -1,0 +1,77 @@
+<form
+  [formGroup]="form"
+  (ngSubmit)="onSubmit()"
+  class="mt-8 rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:p-8"
+>
+  <h2 class="text-xl font-semibold text-slate-900">Ajouter un commentaire</h2>
+  <div class="mt-5 grid gap-4">
+    <div>
+      <label for="comment-author" class="mb-1 block text-sm font-medium text-slate-700">
+        Auteur <span class="text-red-600">*</span>
+      </label>
+      <input
+        id="comment-author"
+        appShowError
+        formControlName="author"
+        class="w-full rounded-lg border border-slate-300 px-3 py-2 outline-none focus:ring-2 focus:ring-blue-200"
+      />
+      @if (form.controls.author.invalid && form.controls.author.touched) {
+        <p class="mt-1 text-sm text-red-600">L'auteur est obligatoire.</p>
+      }
+    </div>
+
+    <div>
+      <label for="comment-email" class="mb-1 block text-sm font-medium text-slate-700">
+        Courriel <span class="text-red-600">*</span>
+      </label>
+      <input
+        id="comment-email"
+        appShowError
+        formControlName="email"
+        type="email"
+        class="w-full rounded-lg border border-slate-300 px-3 py-2 outline-none focus:ring-2 focus:ring-blue-200"
+      />
+      @if (form.controls.email.touched || form.controls.email.dirty) {
+        @if (form.controls.email.errors?.['required']) {
+          <p class="mt-1 text-sm text-red-600">Le courriel est obligatoire.</p>
+        } @else if (form.controls.email.errors?.['email']) {
+          <p class="mt-1 text-sm text-red-600">Saisissez un courriel valide.</p>
+        } @else if (form.controls.email.errors?.['emailExists']) {
+          <p class="mt-1 text-sm text-red-600">
+            Ce courriel a déjà été utilisé pour un commentaire.
+          </p>
+        } @else if (form.controls.email.pending) {
+          <p role="status" class="mt-1 text-sm text-slate-500">Vérification du courriel…</p>
+        }
+      }
+    </div>
+
+    <div>
+      <label for="comment-content" class="mb-1 block text-sm font-medium text-slate-700">
+        Commentaire <span class="text-red-600">*</span>
+      </label>
+      <textarea
+        id="comment-content"
+        appShowError
+        formControlName="content"
+        rows="4"
+        class="w-full rounded-lg border border-slate-300 px-3 py-2 outline-none focus:ring-2 focus:ring-blue-200"
+      ></textarea>
+      @if (form.controls.content.touched || form.controls.content.dirty) {
+        @if (form.controls.content.errors?.['required']) {
+          <p class="mt-1 text-sm text-red-600">Le commentaire est obligatoire.</p>
+        } @else if (form.controls.content.errors?.['minlength']) {
+          <p class="mt-1 text-sm text-red-600">Le commentaire doit contenir au moins 10 caractères.</p>
+        }
+      }
+    </div>
+  </div>
+
+  <button
+    type="submit"
+    [disabled]="form.invalid || form.pending"
+    class="mt-5 rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-400"
+  >
+    Ajouter commentaire
+  </button>
+</form>

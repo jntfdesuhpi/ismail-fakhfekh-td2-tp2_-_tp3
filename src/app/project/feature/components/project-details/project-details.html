@@ -1,0 +1,76 @@
+<main class="min-h-screen bg-slate-100 px-4 py-8 sm:px-6 lg:px-8">
+  <section class="mx-auto max-w-5xl">
+    <a routerLink="/projects" class="text-sm font-medium text-blue-700 hover:underline">
+      ← Retour aux projets
+    </a>
+
+    @if (project(); as currentProject) {
+      <article class="mt-5 rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:p-8">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <h1 class="text-3xl font-bold text-slate-900">{{ currentProject.name }}</h1>
+            <p class="mt-2 text-slate-600">{{ currentProject.description }}</p>
+          </div>
+          <div class="flex flex-wrap gap-3">
+            <a
+              [routerLink]="['/projects', currentProject.id, 'edit']"
+              class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              Modifier
+            </a>
+            <a
+              [routerLink]="['/projects', currentProject.id, 'tasks', 'new']"
+              class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+            >
+              Ajouter une tâche
+            </a>
+          </div>
+        </div>
+
+        <dl class="mt-6 grid gap-4 text-sm sm:grid-cols-3">
+          <div>
+            <dt class="font-semibold text-slate-500">Statut</dt>
+            <dd class="mt-1 text-slate-900">{{ currentProject.status }}</dd>
+          </div>
+          <div>
+            <dt class="font-semibold text-slate-500">Date de début</dt>
+            <dd class="mt-1 text-slate-900">{{ currentProject.startDate }}</dd>
+          </div>
+          <div>
+            <dt class="font-semibold text-slate-500">Budget</dt>
+            <dd class="mt-1 text-slate-900">{{ currentProject.budget }} TND</dd>
+          </div>
+        </dl>
+      </article>
+
+      <section class="mt-8 rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:p-8">
+        <h2 class="mb-5 text-xl font-semibold text-slate-900">Tâches</h2>
+        <app-task-list
+          [tasks]="currentProject.tasks"
+          [projectId]="currentProject.id"
+          [users]="users()"
+          (taskStatusChange)="onTaskStatusChange($event)"
+        />
+      </section>
+
+      <app-comment-form (commentAdded)="onCommentAdded($event)" />
+      @if (comments().length > 0) {
+        <section class="mt-8 rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:p-8">
+          <h2 class="text-xl font-semibold text-slate-900">Commentaires</h2>
+          <ul class="mt-4 space-y-3">
+            @for (comment of comments(); track $index) {
+              <li class="rounded-lg bg-slate-50 p-4">
+                <p class="font-medium text-slate-900">{{ comment.author }}</p>
+                <p class="mt-1 whitespace-pre-wrap text-slate-700">{{ comment.content }}</p>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    } @else {
+      <p role="alert" class="mt-6 text-red-700">Projet introuvable.</p>
+    }
+
+    <router-outlet />
+  </section>
+</main>

@@ -1,4 +1,32 @@
-<header class="flex items-center justify-between bg-slate-900 px-6 py-4 text-white">
-  <span class="text-lg font-semibold">TaskFlow</span>
-  <span aria-live="polite">Favoris ({{ favoritesService.count() }})</span>
+<header
+  class="flex flex-col gap-4 bg-slate-900 px-6 py-4 text-white sm:flex-row sm:items-center sm:justify-between"
+>
+  <a routerLink="/projects" class="text-lg font-semibold">TaskFlow</a>
+  <nav aria-label="Navigation principale" class="flex flex-wrap items-center gap-4">
+    <a
+      routerLink="/projects"
+      routerLinkActive="text-amber-300"
+      [routerLinkActiveOptions]="{ exact: true }"
+      class="hover:text-amber-200"
+    >
+      Projets
+    </a>
+    <a routerLink="/users" routerLinkActive="text-amber-300" class="hover:text-amber-200">
+      Utilisateurs
+    </a>
+    <a routerLink="/favorites" routerLinkActive="text-amber-300" class="hover:text-amber-200">
+      Favoris ({{ favoritesService.count() }})
+    </a>
+    <a routerLink="/admin" routerLinkActive="text-amber-300" class="hover:text-amber-200">
+      Admin
+    </a>
+    <button
+      type="button"
+      class="rounded border border-slate-500 px-3 py-1 text-sm hover:bg-slate-800"
+      [attr.aria-pressed]="authService.isAdmin()"
+      (click)="authService.toggleAdmin()"
+    >
+      {{ authService.isAdmin() ? 'Désactiver admin' : 'Activer admin' }}
+    </button>
+  </nav>
 </header>

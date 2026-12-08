@@ -1,5 +1,6 @@
 import { DatePipe, NgClass, NgStyle } from '@angular/common';
 import { Component, computed, inject, input, output } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { UserService } from '../../../../core/services/user.service';
 import { HighlightDirective } from '../../../../shared/directives/highlight-directive';
 import { OverdueDirective } from '../../../../shared/directives/overdue-directive';
@@ -13,6 +14,7 @@ import { User } from '../../../../user/feature/models/user';
 @Component({
   imports: [
     DatePipe,
+    RouterLink,
     NgClass,
     NgStyle,
     HighlightDirective,
@@ -28,10 +30,10 @@ import { User } from '../../../../user/feature/models/user';
 })
 export class TaskItem {
   task = input.required<Task>();
+  projectId = input<number>();
   showAssignee = input<boolean>(true);
   users = input<User[]>([]);
   taskStatusChange = output<TaskStatus>();
-  taskEdit = output<Task>();
 
   private readonly userService = inject(UserService, { optional: true });
   private readonly defaultUsers = computed(() => this.userService?.users() ?? []);

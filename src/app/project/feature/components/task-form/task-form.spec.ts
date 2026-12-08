@@ -74,7 +74,7 @@ describe('TaskForm', () => {
     });
   });
 
-  it('should log, emit and reset after a valid submission', () => {
+  it('should keep values until the parent confirms success and then allow reset', () => {
     const submittedTasks: unknown[] = [];
     const consoleLog = vi.spyOn(console, 'log').mockImplementation(() => {});
     component.taskSaved.subscribe((task) => submittedTasks.push(task));
@@ -98,6 +98,9 @@ describe('TaskForm', () => {
     };
     expect(submittedTasks).toEqual([submittedTask]);
     expect(consoleLog).toHaveBeenCalledWith('Task form submitted:', submittedTask);
+    expect(component.taskForm.controls.titre.value).toBe('Préparer la présentation');
+
+    component.resetForm();
     expect(component.taskForm.getRawValue()).toEqual({
       titre: '',
       description: '',

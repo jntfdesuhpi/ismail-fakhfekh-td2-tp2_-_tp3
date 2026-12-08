@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
 import { projectsData } from '../../data/projects.data';
-import { Task } from '../../models/task';
 import { ProjectList } from './project-list';
 import { usersData } from '../../../../user/feature/data/users.data';
 
@@ -14,7 +14,7 @@ describe('ProjectList', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ProjectList],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     }).compileComponents();
 
     httpTesting = TestBed.inject(HttpTestingController);
@@ -90,37 +90,14 @@ describe('ProjectList', () => {
     expect(projects.map((project) => project.id)).not.toContain(1);
   });
 
-  it('should load a selected project into the form for editing', async () => {
-    const buttons = Array.from(
-      fixture.nativeElement.querySelectorAll(
-        'app-project-card button',
-      ) as NodeListOf<HTMLButtonElement>,
-    );
-    const button = buttons.find((candidate) => candidate.textContent?.trim() === 'Sélectionner');
+  it('should link to the project creation route', () => {
+    const link: HTMLAnchorElement | null =
+      fixture.nativeElement.querySelector('a[href="/projects/new"]');
 
-    expect(button).not.toBeNull();
-    button?.click();
-    await fixture.whenStable();
-    fixture.detectChanges();
-
-    expect(fixture.nativeElement.querySelector('#projectName').value).toBe(projectsData[0].name);
-    expect(fixture.nativeElement.textContent).toContain('Modifier le projet');
+    expect(link).not.toBeNull();
   });
 
-  it('should show projects grouped by assignee when the user view is selected', () => {
-    const button: HTMLButtonElement | null = fixture.nativeElement.querySelector(
-      'app-view-toggle button:nth-child(2)',
-    );
-
-    expect(button).not.toBeNull();
-    button?.click();
-    fixture.detectChanges();
-
-    expect(fixture.nativeElement.textContent).toContain('Amira Ben Salah');
-    expect(fixture.nativeElement.textContent).toContain('Maquettes de l’accueil');
-  });
-
-  it('should immutably update the project and task status on taskStatusChange', () => {
+  it('should immutably persist task status changes through the nested project endpoint', () => {
     const initialProjects = (
       component as unknown as { projects: () => typeof projectsData }
     ).projects();
@@ -130,6 +107,18 @@ describe('ProjectList', () => {
     expect(initialTask3?.status).toBe('En cours');
 
     component.onTaskStatusChange({ projectId: 1, taskId: 3, newStatus: 'Terminé' });
+    const request = httpTesting.expectOne('http://localhost:3000/projects/1');
+    expect(request.request.method).toBe('PATCH');
+    const responseProject = {
+      ...initialProject1!,
+      id: '1',
+      tasks: initialProject1!.tasks.map((task) => ({
+        ...task,
+        id: String(task.id),
+        status: task.id === 3 ? 'Terminé' : task.status,
+      })),
+    };
+    request.flush(responseProject);
 
     const updatedProjects = (
       component as unknown as { projects: () => typeof projectsData }
@@ -146,38 +135,5 @@ describe('ProjectList', () => {
     const initialProject2 = initialProjects.find((p) => p.id === 2);
     const updatedProject2 = updatedProjects.find((p) => p.id === 2);
     expect(updatedProject2).toBe(initialProject2);
-  });
-
-  it('should add a task to a project and update it by id', () => {
-    const taskData: Omit<Task, 'id'> = {
-      title: 'Nouvelle tâche',
-      description: 'Description',
-      priority: 'Moyenne',
-      status: 'En attente',
-      dueDate: '2026-12-20',
-    };
-
-    component.onTaskSaved({ projectId: 1, task: taskData });
-    let projects = (component as unknown as { projects: () => typeof projectsData }).projects();
-    let project = projects.find((entry) => entry.id === 1);
-    const addedTask = project?.tasks.find((task) => task.title === taskData.title);
-
-    expect(addedTask?.id).toBe(6);
-
-    component.onTaskSaved({
-      projectId: 1,
-      taskId: 6,
-      task: { ...taskData, title: 'Tâche modifiée', status: 'En cours' },
-    });
-    projects = (component as unknown as { projects: () => typeof projectsData }).projects();
-    project = projects.find((entry) => entry.id === 1);
-
-    expect(project?.tasks).toContainEqual({
-      id: 6,
-      ...taskData,
-      title: 'Tâche modifiée',
-      status: 'En cours',
-    });
-    expect(project?.tasks.filter((task) => task.id === 6)).toHaveLength(1);
   });
 });

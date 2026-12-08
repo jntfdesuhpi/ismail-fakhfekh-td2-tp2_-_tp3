@@ -1,18 +1,17 @@
-import { Component, inject, signal, OnInit, computed } from '@angular/core';
+import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ProjectCard } from '../project-card/project-card';
-import { Project } from '../../models/project';
 import { ProjectServiceTs } from '../../../../core/services/project.service';
+import { TaskService } from '../../../../core/services/task.service';
 import { UserService } from '../../../../core/services/user.service';
-import { ProjectView, ViewToggle } from '../../../../shared/components/view-toggle/view-toggle';
-import { UserList } from '../../../../user/feature/components/user-list/user-list';
-import { User } from '../../../../user/feature/models/user';
-import { Task, TaskStatus } from '../../models/task';
 import { EmptyState } from '../../../../shared/components/empty-state/empty-state';
-import { ProjectForm } from '../project-form/project-form';
+import { User } from '../../../../user/feature/models/user';
+import { TaskStatus } from '../../models/task';
 
 @Component({
-  imports: [FormsModule, ProjectCard, ViewToggle, UserList, EmptyState, ProjectForm],
+  imports: [FormsModule, RouterLink, ProjectCard, EmptyState],
   selector: 'app-project-list',
   styleUrl: './project-list.css',
   templateUrl: './project-list.html',
@@ -20,25 +19,38 @@ import { ProjectForm } from '../project-form/project-form';
 export class ProjectList implements OnInit {
   protected readonly projectService = inject(ProjectServiceTs);
   protected readonly projects = this.projectService.projects;
-  protected readonly selectedProject = signal<Project | undefined>(undefined);
   protected readonly users = signal<User[]>([]);
   protected readonly searchTerm = signal('');
-  protected readonly view = signal<ProjectView>('task');
   protected readonly userService = inject(UserService);
+  protected readonly taskService = inject(TaskService);
   protected readonly projectServiceId = this.projectService.id;
   protected readonly userServiceId = this.userService.id;
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
   ngOnInit(): void {
     console.log('From project list: project service id', this.projectService.id);
     console.log('From project list: user service id', this.userService.id);
-    this.projectService.getProjects().subscribe({
-      error: (error: unknown) => console.error('Unable to load projects:', error),
+
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      this.searchTerm.set(params.get('q') ?? '');
     });
 
-    this.userService.getUsers().subscribe({
-      next: (users) => this.users.set(users),
-      error: (error: unknown) => console.error('Unable to load users:', error),
-    });
+    if (this.projects().length === 0) {
+      this.projectService.getProjects().subscribe({
+        error: (error: unknown) => console.error('Unable to load projects:', error),
+      });
+    }
+
+    if (this.userService.users().length === 0) {
+      this.userService.getUsers().subscribe({
+        next: (users) => this.users.set(users),
+        error: (error: unknown) => console.error('Unable to load users:', error),
+      });
+    } else {
+      this.users.set(this.userService.users());
+    }
   }
 
   protected readonly filteredProjects = computed(() => {
@@ -47,86 +59,31 @@ export class ProjectList implements OnInit {
     return this.projects().filter((project) => project.name.toLowerCase().includes(searchTerm));
   });
 
-  onProjectSelected(project: Project): void {
-    this.selectedProject.set(project);
-  }
-
-  onProjectSaved(projectData: any): void {
-    const selectedProject = this.selectedProject();
-
-    if (selectedProject) {
-      const updatedProject = { ...selectedProject, ...projectData };
-      this.projects.update((projects) =>
-        projects.map((project) => (project.id === selectedProject.id ? updatedProject : project)),
-      );
-      this.selectedProject.set(updatedProject);
-      return;
-    }
-
-    const id = Math.max(0, ...this.projects().map((project) => project.id)) + 1;
-    this.projects.update((projects) => [...projects, { ...projectData, id, tasks: [] }]);
-  }
-
-  onViewChange(view: ProjectView): void {
-    this.view.set(view);
+  onSearchTermChange(searchTerm: string): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { q: searchTerm || null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
   }
 
   onTaskStatusChange(event: { projectId: number; taskId: number; newStatus: TaskStatus }): void {
-    this.projects.update((projects) =>
-      projects.map((project) => {
-        if (project.id !== event.projectId) {
-          return project;
-        }
+    const project = this.projects().find((candidate) => candidate.id === event.projectId);
+    const task = project?.tasks.find((candidate) => candidate.id === event.taskId);
+    if (!task) {
+      console.error(`Unable to find task ${event.taskId} in project ${event.projectId}.`);
+      return;
+    }
 
-        return {
-          ...project,
-          tasks: project.tasks.map((task) => {
-            if (task.id !== event.taskId) {
-              return task;
-            }
-
-            return {
-              ...task,
-              status: event.newStatus,
-            };
-          }),
-        };
-      }),
-    );
-  }
-
-  onTaskSaved(event: { projectId: number; taskId?: number; task: Omit<Task, 'id'> }): void {
-    this.projects.update((projects) =>
-      projects.map((project) => {
-        if (project.id !== event.projectId) {
-          return project;
-        }
-
-        if (event.taskId !== undefined) {
-          return {
-            ...project,
-            tasks: project.tasks.map((task) =>
-              task.id === event.taskId ? { ...event.task, id: task.id } : task,
-            ),
-          };
-        }
-
-        const id = Math.max(0, ...project.tasks.map((task) => task.id)) + 1;
-        return {
-          ...project,
-          tasks: [...project.tasks, { ...event.task, id }],
-        };
-      }),
-    );
+    this.taskService.updateTask(task.id, { ...task, status: event.newStatus }).subscribe({
+      error: (error: unknown) => console.error('Unable to update task status:', error),
+    });
   }
 
   onProjectDeleted(projectId: number): void {
     this.projectService.deleteProject(projectId).subscribe({
       error: (error: unknown) => console.error('Unable to delete project:', error),
     });
-
-    if (this.selectedProject()?.id === projectId) {
-      this.selectedProject.set(undefined);
-    }
   }
 }

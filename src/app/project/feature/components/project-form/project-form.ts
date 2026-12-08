@@ -1,6 +1,7 @@
-import { Component, computed, effect, input, output } from '@angular/core';
+import { Component, computed, effect, inject, input, output } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
-import { Project, ProjectStatus } from '../../models/project';
+import { ProjectServiceTs } from '../../../../core/services/project.service';
+import { Project, ProjectFormData, ProjectStatus } from '../../models/project';
 
 @Component({
   imports: [FormsModule],
@@ -9,8 +10,11 @@ import { Project, ProjectStatus } from '../../models/project';
   templateUrl: './project-form.html',
 })
 export class ProjectForm {
+  readonly projectService = inject(ProjectServiceTs);
   readonly project = input<Project | undefined>();
-  readonly projectSaved = output<any>();
+  readonly projectSaved = output<ProjectFormData>();
+  readonly projectCancelled = output<void>();
+  readonly unsavedChanges = output<boolean>();
   readonly isEditing = computed(() => this.project() !== undefined);
 
   projectObj = {
@@ -19,7 +23,7 @@ export class ProjectForm {
     startDate: '',
     budget: 0,
     status: '' as ProjectStatus | '',
-  }
+  };
 
   projectStatusOptions: ProjectStatus[] = ['En attente', 'En cours', 'Terminé'];
 
@@ -48,6 +52,15 @@ export class ProjectForm {
         status: this.projectObj.status,
       });
     }
+  }
+
+  onFormInput(): void {
+    this.unsavedChanges.emit(true);
+  }
+
+  cancel(): void {
+    this.projectObj = this.emptyProjectForm();
+    this.projectCancelled.emit();
   }
 
   private emptyProjectForm() {

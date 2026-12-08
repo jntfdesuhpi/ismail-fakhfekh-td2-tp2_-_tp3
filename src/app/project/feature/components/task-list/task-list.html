@@ -3,10 +3,10 @@
     <li>
       <app-task-item
         [task]="task"
+        [projectId]="projectId()"
         [showAssignee]="showAssignee()"
         [users]="users()"
         (taskStatusChange)="onTaskStatusChange(task.id, $event)"
-        (taskEdit)="onTaskEdit($event)"
       />
     </li>
   } @empty {

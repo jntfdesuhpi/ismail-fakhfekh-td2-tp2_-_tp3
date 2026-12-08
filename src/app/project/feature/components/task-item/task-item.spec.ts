@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
+import { provideRouter } from '@angular/router';
 import { UserService } from '../../../../core/services/user.service';
 import { usersData } from '../../../../user/feature/data/users.data';
 import { Task } from '../../models/task';
@@ -21,6 +22,7 @@ describe('TaskItem', () => {
     await TestBed.configureTestingModule({
       imports: [TaskItem],
       providers: [
+        provideRouter([]),
         {
           provide: UserService,
           useValue: { users: signal(usersData) },
@@ -109,14 +111,15 @@ describe('TaskItem', () => {
     expect(emittedStatuses).toEqual(['Terminé', 'En attente', 'En cours']);
   });
 
-  it('should emit the task when the edit button is clicked', () => {
-    const editedTasks: Task[] = [];
-    component.taskEdit.subscribe((editedTask) => editedTasks.push(editedTask));
+  it('should link to the task edit route when a project id is provided', async () => {
+    fixture.componentRef.setInput('projectId', 7);
+    await fixture.whenStable();
+    fixture.detectChanges();
 
-    const editButton: HTMLButtonElement = fixture.nativeElement.querySelectorAll('button')[1];
-    editButton.click();
-
-    expect(editedTasks).toEqual([task]);
+    const editLink: HTMLAnchorElement | null = fixture.nativeElement.querySelector(
+      'a[href="/projects/7/tasks/1/edit"]',
+    );
+    expect(editLink?.textContent?.trim()).toBe('Modifier');
   });
 
   it('should apply ngClass dynamically based on task status', async () => {

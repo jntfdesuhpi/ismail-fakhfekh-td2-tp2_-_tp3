@@ -1,0 +1,32 @@
+<main class="min-h-screen bg-slate-100 px-4 py-8 sm:px-6">
+  <section class="mx-auto max-w-3xl">
+    <a routerLink="/users" class="text-sm font-medium text-blue-700 hover:underline">
+      ← Retour aux utilisateurs
+    </a>
+    @if (user(); as currentUser) {
+      <article class="mt-5 rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-8">
+        <h1 class="text-3xl font-bold text-slate-900">{{ currentUser.name }}</h1>
+        <dl class="mt-6 grid gap-5 sm:grid-cols-2">
+          <div>
+            <dt class="text-sm font-semibold text-slate-500">Adresse courriel</dt>
+            <dd class="mt-1 text-slate-900">{{ currentUser.email }}</dd>
+          </div>
+          <div>
+            <dt class="text-sm font-semibold text-slate-500">Rôle</dt>
+            <dd class="mt-1 text-slate-900">{{ currentUser.role }}</dd>
+          </div>
+          <div>
+            <dt class="text-sm font-semibold text-slate-500">Statut</dt>
+            <dd class="mt-1 text-slate-900">{{ currentUser.active ? 'Actif' : 'Inactif' }}</dd>
+          </div>
+        </dl>
+      </article>
+    } @else if (userService.loading()) {
+      <p role="status" class="mt-6 text-slate-600">Chargement de l'utilisateur…</p>
+    } @else {
+      <p role="alert" class="mt-6 text-red-700">
+        {{ userService.error() ?? 'Utilisateur introuvable.' }}
+      </p>
+    }
+  </section>
+</main>

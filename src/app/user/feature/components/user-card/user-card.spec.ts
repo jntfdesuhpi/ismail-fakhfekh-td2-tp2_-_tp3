@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { UserCard } from './user-card';
 import { User } from '../../models/user';
 import { Project } from '../../../../project/feature/models/project';
@@ -32,9 +33,30 @@ describe('UserCard', () => {
       budget: 12000,
       status: 'En cours',
       tasks: [
-        { id: 1, title: 'Task 1', description: 'Task one', priority: 'Haute', status: 'Terminé', assigneeId: 1 },
-        { id: 2, title: 'Task 2', description: 'Task two', priority: 'Moyenne', status: 'En cours', assigneeId: 1 },
-        { id: 3, title: 'Task 3', description: 'Task three', priority: 'Basse', status: 'En attente', assigneeId: 1 },
+        {
+          id: 1,
+          title: 'Task 1',
+          description: 'Task one',
+          priority: 'Haute',
+          status: 'Terminé',
+          assigneeId: 1,
+        },
+        {
+          id: 2,
+          title: 'Task 2',
+          description: 'Task two',
+          priority: 'Moyenne',
+          status: 'En cours',
+          assigneeId: 1,
+        },
+        {
+          id: 3,
+          title: 'Task 3',
+          description: 'Task three',
+          priority: 'Basse',
+          status: 'En attente',
+          assigneeId: 1,
+        },
       ],
     },
   ];
@@ -42,6 +64,7 @@ describe('UserCard', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [UserCard],
+      providers: [provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(UserCard);
@@ -63,7 +86,9 @@ describe('UserCard', () => {
     expect(content).toContain('amira@taskflow.tn');
     expect(content).toContain('Développeur');
     expect(content).toContain('Actif');
-    expect(fixture.nativeElement.querySelector('.rounded-full.bg-blue-100').textContent.trim()).toBe('AB');
+    expect(
+      fixture.nativeElement.querySelector('.rounded-full.bg-blue-100').textContent.trim(),
+    ).toBe('AB');
   });
 
   it('should display Inactif badge for inactive user', async () => {

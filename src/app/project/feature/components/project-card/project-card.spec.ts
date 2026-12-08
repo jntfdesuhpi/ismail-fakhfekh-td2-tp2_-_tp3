@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { signal } from '@angular/core';
+import { of } from 'rxjs';
 import { UserService } from '../../../../core/services/user.service';
 import { usersData } from '../../../../user/feature/data/users.data';
 import { projectsData } from '../../data/projects.data';
@@ -12,7 +14,13 @@ describe('ProjectCard', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ProjectCard],
-      providers: [{ provide: UserService, useValue: { users: signal(usersData) } }],
+      providers: [
+        provideRouter([]),
+        {
+          provide: UserService,
+          useValue: { users: signal(usersData), getUsers: () => of(usersData) },
+        },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProjectCard);
@@ -38,17 +46,12 @@ describe('ProjectCard', () => {
     expect(content).toContain('2 400');
   });
 
-  it('should emit the project when the select button is clicked', () => {
-    const selectedProjects: unknown[] = [];
-    component.projectSelected.subscribe((project) => selectedProjects.push(project));
+  it('should provide links to project details, editing, and task creation', () => {
+    const links = Array.from(fixture.nativeElement.querySelectorAll('a')) as HTMLAnchorElement[];
 
-    const buttons = Array.from(
-      fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
-    );
-    const button = buttons.find((candidate) => candidate.textContent?.trim() === 'Sélectionner')!;
-    button.click();
-
-    expect(selectedProjects).toEqual([projectsData[0]]);
+    expect(links.some((link) => link.textContent?.trim() === 'Voir le détail')).toBe(true);
+    expect(links.some((link) => link.textContent?.trim() === 'Modifier')).toBe(true);
+    expect(links.some((link) => link.textContent?.trim() === 'Ajouter une tâche')).toBe(true);
   });
 
   it('should display the appropriate progress message', async () => {
@@ -89,29 +92,6 @@ describe('ProjectCard', () => {
         projectId: projectsData[0].id,
         taskId: 3,
         newStatus: 'Terminé',
-      },
-    ]);
-  });
-
-  it('should emit task creation and editing data with the project and task ids', () => {
-    const savedTasks: unknown[] = [];
-    component.taskSaved.subscribe((event) => savedTasks.push(event));
-    const task = projectsData[0].tasks[0];
-    const { id, ...taskData } = task;
-
-    component.onTaskSaved(taskData);
-    component.editTask(task);
-    component.onTaskSaved(taskData);
-
-    expect(savedTasks).toEqual([
-      {
-        projectId: projectsData[0].id,
-        task: taskData,
-      },
-      {
-        projectId: projectsData[0].id,
-        taskId: id,
-        task: taskData,
       },
     ]);
   });

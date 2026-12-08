@@ -1,0 +1,21 @@
+<main class="min-h-screen bg-slate-100 px-4 py-8 sm:px-6 lg:px-8">
+  <section class="mx-auto max-w-5xl">
+    <h1 class="text-3xl font-bold text-slate-900">Administration</h1>
+    <p class="mt-2 text-slate-600">Gérez les données de TaskFlow.</p>
+    <nav aria-label="Administration" class="mt-6 flex flex-wrap gap-3">
+      <a
+        routerLink="/admin/projects"
+        class="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700"
+      >
+        Projets
+      </a>
+      <a
+        routerLink="/admin/users"
+        class="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700"
+      >
+        Utilisateurs
+      </a>
+    </nav>
+    <router-outlet />
+  </section>
+</main>
