@@ -1,4 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
+import { UserService } from '../../../../core/services/user.service';
+import { usersData } from '../../../../user/feature/data/users.data';
 import { projectsData } from '../../data/projects.data';
 import { TaskForm } from './task-form';
 
@@ -9,6 +12,7 @@ describe('TaskForm', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TaskForm],
+      providers: [{ provide: UserService, useValue: { getUsers: () => of(usersData) } }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(TaskForm);

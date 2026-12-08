@@ -5,16 +5,28 @@
     <header class="mb-8">
       <h1 class="text-3xl font-bold tracking-tight text-slate-900">TaskFlow — Projets</h1>
       <p class="mt-2 text-slate-600">Gérez vos projets et suivez leurs tâches.</p>
+      <p class="mt-2 text-sm text-slate-500">
+        Services — projets : {{ projectServiceId }} · utilisateurs : {{ userServiceId }}
+      </p>
     </header>
+
+    @if (projectService.loading() || userService.loading()) {
+      <p role="status" class="mb-4 text-sm text-slate-600">Chargement des données…</p>
+    }
+    @if (projectService.error(); as projectError) {
+      <p role="alert" class="mb-4 rounded bg-red-50 p-3 text-sm text-red-700">
+        Erreur projets : {{ projectError }}
+      </p>
+    }
+    @if (userService.error(); as userError) {
+      <p role="alert" class="mb-4 rounded bg-red-50 p-3 text-sm text-red-700">
+        Erreur lors du chargement des utilisateurs : {{ userError }}
+      </p>
+    }
 
     <app-view-toggle [selectedView]="view()" (viewChange)="onViewChange($event)" />
 
     @if (view() === 'task') {
-      <p
-        class="mb-8 w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:max-w-md"
-      >
-        projet id: {{ id }}
-      </p>
       <label for="project-search" class="mb-2 mt-8 block text-sm font-medium text-slate-700">
         Rechercher un projet
       </label>
@@ -38,6 +50,7 @@
             [project]="project"
             [users]="users()"
             (projectSelected)="onProjectSelected($event)"
+            (projectDeleted)="onProjectDeleted($event)"
             (taskStatusChange)="onTaskStatusChange($event)"
             (taskSaved)="onTaskSaved($event)"
           />

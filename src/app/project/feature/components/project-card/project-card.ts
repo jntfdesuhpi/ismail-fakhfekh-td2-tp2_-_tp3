@@ -1,7 +1,8 @@
-import { Component, computed, input, output, signal } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { Project } from '../../models/project';
 import { TaskList } from '../task-list/task-list';
 import { TaskForm } from '../task-form/task-form';
+import { FavoritesService } from '../../../../core/services/favorites.service';
 import {
   CurrencyPipe,
   DecimalPipe,
@@ -38,10 +39,12 @@ export class ProjectCard {
   project = input.required<Project>();
   users = input<User[]>([]);
   projectSelected = output<Project>();
+  projectDeleted = output<number>();
   taskStatusChange = output<{ projectId: number; taskId: number; newStatus: TaskStatus }>();
   taskSaved = output<{ projectId: number; taskId?: number; task: Omit<Task, 'id'> }>();
   readonly taskFormVisible = signal(false);
   readonly taskBeingEdited = signal<Task | undefined>(undefined);
+  readonly favoritesService = inject(FavoritesService);
 
   readonly completedTasksCount = computed(() => {
     return this.project().tasks.filter((task) => task.status === 'Terminé').length;

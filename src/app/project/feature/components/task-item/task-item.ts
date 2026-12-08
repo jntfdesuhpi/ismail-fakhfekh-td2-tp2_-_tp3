@@ -1,7 +1,5 @@
 import { DatePipe, NgClass, NgStyle } from '@angular/common';
-import { Component, inject, input, output } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { of } from 'rxjs';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { UserService } from '../../../../core/services/user.service';
 import { HighlightDirective } from '../../../../shared/directives/highlight-directive';
 import { OverdueDirective } from '../../../../shared/directives/overdue-directive';
@@ -36,9 +34,7 @@ export class TaskItem {
   taskEdit = output<Task>();
 
   private readonly userService = inject(UserService, { optional: true });
-  private readonly defaultUsers = toSignal(this.userService?.getUsers() ?? of([]), {
-    initialValue: [],
-  });
+  private readonly defaultUsers = computed(() => this.userService?.users() ?? []);
 
   changeTaskStatus(): void {
     const currentStatus = this.task().status;

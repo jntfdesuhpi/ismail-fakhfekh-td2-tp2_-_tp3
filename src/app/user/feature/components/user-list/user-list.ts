@@ -4,7 +4,6 @@ import { UserService } from '../../../../core/services/user.service';
 import { ProjectServiceTs } from '../../../../core/services/project.service';
 import { UserCard } from '../user-card/user-card';
 import { EmptyState } from '../../../../shared/components/empty-state/empty-state';
-import { User } from '../../models/user';
 import { Project } from '../../../../project/feature/models/project';
 
 @Component({
@@ -16,23 +15,28 @@ import { Project } from '../../../../project/feature/models/project';
 export class UserList implements OnInit {
   projects = input<Project[]>();
 
-  protected readonly users = signal<User[]>([]);
-  protected readonly serviceProjects = signal<Project[]>([]);
+  protected readonly userService = inject(UserService);
+  protected readonly projectService = inject(ProjectServiceTs);
+  protected readonly users = this.userService.users;
   protected readonly searchTerm = signal('');
-
-  private readonly userService = inject(UserService);
-  private readonly projectService = inject(ProjectServiceTs);
-  private id = this.userService.id;
+  protected readonly serviceProjects = this.projectService.projects;
+  protected readonly projectServiceId = this.projectService.id;
+  protected readonly userServiceId = this.userService.id;
 
   ngOnInit(): void {
-    console.log("From user list: user id", this.userService.id)
-    this.userService.getUsers().subscribe((users) => {
-      this.users.set(users);
-    });
+    console.log('From user list: project service id', this.projectService.id);
+    console.log('From user list: user service id', this.userService.id);
+    if (this.users().length === 0) {
+      this.userService.getUsers().subscribe({
+        error: (error: unknown) => console.error('Unable to load users:', error),
+      });
+    }
 
-    this.projectService.getProjects().subscribe((projects) => {
-      this.serviceProjects.set(projects);
-    });
+    if (this.serviceProjects().length === 0) {
+      this.projectService.getProjects().subscribe({
+        error: (error: unknown) => console.error('Unable to load projects:', error),
+      });
+    }
   }
 
   protected readonly currentProjects = computed(() => {

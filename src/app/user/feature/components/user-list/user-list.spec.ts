@@ -1,22 +1,30 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { signal, WritableSignal } from '@angular/core';
 import { UserList } from './user-list';
 import { UserService } from '../../../../core/services/user.service';
 import { ProjectServiceTs } from '../../../../core/services/project.service';
 import { of } from 'rxjs';
 import { usersData } from '../../data/users.data';
 import { projectsData } from '../../../../project/feature/data/projects.data';
+import { Project } from '../../../../project/feature/models/project';
 
 describe('UserList', () => {
   let component: UserList;
   let fixture: ComponentFixture<UserList>;
+  let sharedProjects: WritableSignal<Project[]>;
 
   beforeEach(async () => {
+    sharedProjects = signal<Project[]>(projectsData);
     await TestBed.configureTestingModule({
       imports: [UserList],
       providers: [
         {
           provide: UserService,
           useValue: {
+            users: signal(usersData),
+            loading: signal(false),
+            error: signal<string | null>(null),
+            id: 21,
             getUsers: () => of(usersData),
             getUserById: (id: number) => of(usersData.find((u) => u.id === id)),
           },
@@ -24,6 +32,10 @@ describe('UserList', () => {
         {
           provide: ProjectServiceTs,
           useValue: {
+            projects: sharedProjects,
+            loading: signal(false),
+            error: signal<string | null>(null),
+            id: 12,
             getProjects: () => of(projectsData),
           },
         },
@@ -74,5 +86,14 @@ describe('UserList', () => {
     const emptyState = fixture.nativeElement.querySelector('app-empty-state');
     expect(emptyState).not.toBeNull();
     expect(fixture.nativeElement.textContent).toContain('aucun element trouve');
+  });
+
+  it('should reflect project removals from the shared ProjectService state', () => {
+    expect(fixture.nativeElement.textContent).toContain('Refonte du site web');
+
+    sharedProjects.update((projects) => projects.filter((project) => project.id !== 1));
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).not.toContain('Refonte du site web');
   });
 });

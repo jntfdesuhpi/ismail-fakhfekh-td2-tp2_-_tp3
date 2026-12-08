@@ -1,9 +1,22 @@
 <section aria-label="Gestion des utilisateurs" class="w-full">
   <!-- Recherche utilisateur -->
   <div class="mb-6">
-    <p class="mb-8 w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:max-w-md">
-        projet id: {{ id }}
+    <p class="mb-4 text-sm text-slate-500">
+      Services — projets : {{ projectServiceId }} · utilisateurs : {{ userServiceId }}
+    </p>
+    @if (projectService.loading() || userService.loading()) {
+      <p role="status" class="mb-4 text-sm text-slate-600">Chargement des données…</p>
+    }
+    @if (projectService.error(); as projectError) {
+      <p role="alert" class="mb-4 rounded bg-red-50 p-3 text-sm text-red-700">
+        Erreur lors du chargement des projets : {{ projectError }}
       </p>
+    }
+    @if (userService.error(); as userError) {
+      <p role="alert" class="mb-4 rounded bg-red-50 p-3 text-sm text-red-700">
+        Erreur lors du chargement des utilisateurs : {{ userError }}
+      </p>
+    }
     <label for="user-search" class="mb-2 block text-sm font-medium text-slate-700">
       Rechercher un utilisateur
     </label>

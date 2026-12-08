@@ -1,20 +1,46 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { projectsData } from '../../data/projects.data';
 import { Task } from '../../models/task';
 import { ProjectList } from './project-list';
+import { usersData } from '../../../../user/feature/data/users.data';
 
 describe('ProjectList', () => {
   let component: ProjectList;
   let fixture: ComponentFixture<ProjectList>;
+  let httpTesting: HttpTestingController;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ProjectList],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
 
+    httpTesting = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(ProjectList);
     component = fixture.componentInstance;
+    fixture.detectChanges();
+    httpTesting.expectOne('http://localhost:3000/projects').flush(
+      projectsData.map((project) => ({
+        ...project,
+        id: String(project.id),
+        tasks: project.tasks.map((task) => ({
+          ...task,
+          id: String(task.id),
+          assigneeId: task.assigneeId === undefined ? undefined : String(task.assigneeId),
+        })),
+      })),
+    );
+    httpTesting
+      .expectOne('http://localhost:3000/users')
+      .flush(usersData.map((user) => ({ ...user, id: String(user.id) })));
     await fixture.whenStable();
+    fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    httpTesting.verify();
   });
 
   it('should create', () => {
@@ -54,9 +80,23 @@ describe('ProjectList', () => {
     expect(fixture.nativeElement.textContent).toContain('aucun element trouve');
   });
 
+  it('should delete the project from the shared service state after the API confirms deletion', () => {
+    component.onProjectDeleted(1);
+    const request = httpTesting.expectOne('http://localhost:3000/projects/1');
+    expect(request.request.method).toBe('DELETE');
+    request.flush(null);
+
+    const projects = (component as unknown as { projects: () => typeof projectsData }).projects();
+    expect(projects.map((project) => project.id)).not.toContain(1);
+  });
+
   it('should load a selected project into the form for editing', async () => {
-    const button: HTMLButtonElement | null =
-      fixture.nativeElement.querySelector('app-project-card button');
+    const buttons = Array.from(
+      fixture.nativeElement.querySelectorAll(
+        'app-project-card button',
+      ) as NodeListOf<HTMLButtonElement>,
+    );
+    const button = buttons.find((candidate) => candidate.textContent?.trim() === 'Sélectionner');
 
     expect(button).not.toBeNull();
     button?.click();

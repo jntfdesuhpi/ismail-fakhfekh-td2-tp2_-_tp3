@@ -1,4 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
+import { UserService } from '../../../../core/services/user.service';
+import { usersData } from '../../../../user/feature/data/users.data';
 import { projectsData } from '../../data/projects.data';
 import { ProjectCard } from './project-card';
 
@@ -9,6 +12,7 @@ describe('ProjectCard', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ProjectCard],
+      providers: [{ provide: UserService, useValue: { users: signal(usersData) } }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProjectCard);
@@ -38,7 +42,10 @@ describe('ProjectCard', () => {
     const selectedProjects: unknown[] = [];
     component.projectSelected.subscribe((project) => selectedProjects.push(project));
 
-    const button: HTMLButtonElement = fixture.nativeElement.querySelector('button');
+    const buttons = Array.from(
+      fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
+    );
+    const button = buttons.find((candidate) => candidate.textContent?.trim() === 'Sélectionner')!;
     button.click();
 
     expect(selectedProjects).toEqual([projectsData[0]]);
@@ -107,5 +114,31 @@ describe('ProjectCard', () => {
         task: taskData,
       },
     ]);
+  });
+
+  it('should toggle favorite state and emit project deletion', () => {
+    const deletedProjectIds: number[] = [];
+    component.projectDeleted.subscribe((projectId) => deletedProjectIds.push(projectId));
+    const favoriteButton: HTMLButtonElement = fixture.nativeElement.querySelector(
+      '[aria-label="Ajouter aux favoris"]',
+    );
+
+    expect(favoriteButton.textContent.trim()).toBe('☆');
+    favoriteButton.click();
+    fixture.detectChanges();
+
+    expect(component.favoritesService.isFavorite(projectsData[0].id)).toBe(true);
+    expect(
+      fixture.nativeElement.querySelector('[aria-label="Retirer des favoris"]').textContent.trim(),
+    ).toBe('★');
+
+    const buttons = Array.from(
+      fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
+    );
+    const deleteButton = buttons.find(
+      (candidate) => candidate.textContent?.trim() === 'Supprimer',
+    )!;
+    deleteButton.click();
+    expect(deletedProjectIds).toEqual([projectsData[0].id]);
   });
 });

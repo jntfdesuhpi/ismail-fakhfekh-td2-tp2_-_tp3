@@ -1,4 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
+import { UserService } from '../../../../core/services/user.service';
+import { usersData } from '../../../../user/feature/data/users.data';
 import { projectsData } from '../../data/projects.data';
 import { TaskList } from './task-list';
 
@@ -9,6 +12,7 @@ describe('TaskList', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TaskList],
+      providers: [{ provide: UserService, useValue: { users: signal(usersData) } }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(TaskList);
