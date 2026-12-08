@@ -17,7 +17,6 @@ import { AppHeader } from './shared/components/app-header/app-header';
   templateUrl: './app.html',
 })
 export class App {
-
   private readonly router = inject(Router);
   protected readonly navigating = signal(false);
 

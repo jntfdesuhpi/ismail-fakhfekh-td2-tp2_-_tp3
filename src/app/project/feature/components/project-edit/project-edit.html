@@ -6,7 +6,9 @@
     @if (projectService.loading() && !project()) {
       <p role="status" class="mt-6 text-slate-600">Chargement du projet…</p>
     } @else if (project(); as currentProject) {
-      <h1 class="mb-6 mt-4 text-2xl font-bold text-slate-900">Modifier {{ currentProject.name }}</h1>
+      <h1 class="mb-6 mt-4 text-2xl font-bold text-slate-900">
+        Modifier {{ currentProject.name }}
+      </h1>
       <app-project-form
         [project]="currentProject"
         (projectSaved)="onProjectSaved($event)"

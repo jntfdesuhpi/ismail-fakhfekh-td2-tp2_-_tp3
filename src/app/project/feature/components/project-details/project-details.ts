@@ -1,4 +1,4 @@
-import { Component, inject, input, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { TaskService } from '../../../../core/services/task.service';
 import { UserService } from '../../../../core/services/user.service';
@@ -20,7 +20,10 @@ export class ProjectDetails implements OnInit {
   protected readonly userService = inject(UserService);
   protected readonly taskService = inject(TaskService);
   protected readonly users = signal<User[]>([]);
-  protected readonly comments = signal<ProjectComment[]>([]);
+  private readonly commentsByProject = signal(new Map<number, ProjectComment[]>());
+  protected readonly comments = computed(
+    () => this.commentsByProject().get(this.project().id) ?? [],
+  );
 
   ngOnInit(): void {
     if (this.userService.users().length === 0) {
@@ -47,6 +50,11 @@ export class ProjectDetails implements OnInit {
   }
 
   onCommentAdded(comment: ProjectComment): void {
-    this.comments.update((comments) => [...comments, comment]);
+    const projectId = this.project().id;
+    this.commentsByProject.update((commentsByProject) => {
+      const updatedComments = new Map(commentsByProject);
+      updatedComments.set(projectId, [...(updatedComments.get(projectId) ?? []), comment]);
+      return updatedComments;
+    });
   }
 }

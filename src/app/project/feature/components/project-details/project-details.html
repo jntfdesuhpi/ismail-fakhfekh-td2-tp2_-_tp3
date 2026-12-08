@@ -53,7 +53,7 @@
         />
       </section>
 
-      <app-comment-form (commentAdded)="onCommentAdded($event)" />
+      <app-comment-form [projectId]="currentProject.id" (commentAdded)="onCommentAdded($event)" />
       @if (comments().length > 0) {
         <section class="mt-8 rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:p-8">
           <h2 class="text-xl font-semibold text-slate-900">Commentaires</h2>
